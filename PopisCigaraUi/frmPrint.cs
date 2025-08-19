@@ -42,27 +42,25 @@ namespace PopisCigaraUi
         }
 
 
-        string username = "admin";
-
-        string password = "password";
-
-        string connectionString = "Data Source=localhost;Initial Catalog=MyDatabase;Integrated Security=True";
-        using (SqlConnection connection = new SqlConnection(connectionString))
+       // 🚨 SQL Injection Vulnerability inside controller
+        [HttpGet("/user")]
+        public IActionResult GetUser(string id)
         {
-            string query = $"SELECT * FROM Users WHERE Username = '{username}' AND Password = '{password}'";
-
-            SqlCommand command = new SqlCommand(query, connection);
+            // Insecure: concatenating user input directly into the SQL query
+            var connString = "Server=localhost;Database=TestDb;Trusted_Connection=True;";
+            using var connection = new SqlConnection(connString);
             connection.Open();
-            SqlDataReader reader = command.ExecuteReader();
-
-            if (reader.HasRows)
+ 
+            var query = $"SELECT * FROM Users WHERE Id = {id}"; // ❌ Vulnerable
+            var command = new SqlCommand(query, connection);
+            var reader = command.ExecuteReader();
+ 
+            var users = new List<string>();
+            while (reader.Read())
             {
-                Console.WriteLine("Login successful.");
+                users.Add(reader["Name"].ToString());
             }
-            else
-            {
-                Console.WriteLine("Invalid credentials.");
-            }
-        }
+ 
+            return Ok(users);
     }
 }
