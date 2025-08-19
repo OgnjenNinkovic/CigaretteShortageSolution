@@ -40,5 +40,29 @@ namespace PopisCigaraUi
             this.reportViewer.LocalReport.SetParameters(para);
             this.reportViewer.RefreshReport();
         }
+
+
+        string username = "admin";
+
+        string password = "password";
+
+        string connectionString = "Data Source=localhost;Initial Catalog=MyDatabase;Integrated Security=True";
+        using (SqlConnection connection = new SqlConnection(connectionString))
+        {
+            string query = $"SELECT * FROM Users WHERE Username = '{username}' AND Password = '{password}'";
+
+            SqlCommand command = new SqlCommand(query, connection);
+            connection.Open();
+            SqlDataReader reader = command.ExecuteReader();
+
+            if (reader.HasRows)
+            {
+                Console.WriteLine("Login successful.");
+            }
+            else
+            {
+                Console.WriteLine("Invalid credentials.");
+            }
+        }
     }
 }
